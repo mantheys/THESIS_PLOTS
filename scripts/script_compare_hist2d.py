@@ -104,6 +104,15 @@ parser.add_argument(
 )
 
 parser.add_argument(
+    "--zcenter",
+    type=float,
+    default=None,
+    metavar="VALUE",
+    help="Colour scale of --z images from the data minimum to the maximum, with VALUE at the neutral colour of the "
+    "(diverging) --cmap and the same colour per unit on both sides (e.g. 0 for signed residuals).",
+)
+
+parser.add_argument(
     "--panel_title",
     nargs="+",
     type=parse_plot_label,
@@ -155,6 +164,23 @@ def normalize_hist2d(h, mode):
         sums[sums == 0] = 1
         return h / sums
     raise ValueError(f"Unknown norm mode: {mode}")
+
+
+def centre_colour_scale(mappable, centre):
+    """Keep the image's colour range (data minimum to maximum) and use the part
+    of its diverging map that puts ``centre`` at the neutral colour: one
+    symmetric map, truncated on the side with the smaller reach."""
+    from matplotlib.colors import ListedColormap
+
+    low, high = mappable.get_clim()
+    reach = max(abs(low - centre), abs(high - centre))
+    if not reach > 0:
+        return
+    base = mappable.get_cmap()
+    part = base(np.linspace(0.5 + 0.5 * (low - centre) / reach, 0.5 + 0.5 * (high - centre) / reach, 256))
+    cmap = ListedColormap(part, name=f"{base.name}_centred")
+    cmap.set_bad(base.get_bad())
+    mappable.set_cmap(cmap)
 
 
 def is_integer_valued(arr):
@@ -326,6 +352,8 @@ def main():
                     if args.logz:
                         # Leave bins below the log-scale floor blank instead of painting them with the lowest colour
                         mappable.set_cmap(mappable.get_cmap().with_extremes(under="none"))
+                if args.zcenter is not None and not (args.compact and ncols > 1):
+                    centre_colour_scale(mappable, args.zcenter)
                 z_label = resolve_axis_label(args.labelz, args.z, subset)
                 if args.compact and ncols > 1:
                     compact_mappables.append(mappable)
@@ -388,6 +416,9 @@ def main():
             if args.rangez is None:
                 for m in compact_mappables:
                     m.set_clim(low, high)
+            if args.zcenter is not None and z is not None:
+                for m in compact_mappables:
+                    centre_colour_scale(m, args.zcenter)
             # leave room right of the panels for the shared colorbar and its label
             fig.subplots_adjust(right=fig.subplotpars.right - 0.035)
             cbar = fig.colorbar(compact_mappables[-1], ax=list(np.ravel(ax)), fraction=0.025, pad=0.015)
