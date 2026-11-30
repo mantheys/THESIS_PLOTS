@@ -283,6 +283,36 @@ parser.add_argument(
 )
 
 parser.add_argument(
+    "--shade_x",
+    nargs=2,
+    type=float,
+    default=None,
+    metavar=("LOW", "HIGH"),
+    help="Gray shading of the x range LOW to HIGH, drawn behind the data (e.g. below a region of interest).",
+)
+
+parser.add_argument(
+    "--vertical_arrow",
+    type=float,
+    default=None,
+    help="Draw an arrow from each --vertical line, of this length in fractions of the x range (negative: to the left), e.g. to mark the start of a range.",
+)
+
+parser.add_argument(
+    "--vertical_arrow_y",
+    type=float,
+    default=None,
+    help="Height of the --vertical_arrow in axes fraction (default: just below --vertical_label_y, or 0.9).",
+)
+
+parser.add_argument(
+    "--shade_alpha",
+    type=float,
+    default=0.2,
+    help="Opacity of the --shade_x shading (default 0.2).",
+)
+
+parser.add_argument(
     "--vertical_label_fontsize",
     type=str,
     default=None,
@@ -2173,6 +2203,9 @@ def main():
             _vertical_styles = getattr(args, "vertical_style", None)
             _vertical_colors = getattr(args, "vertical_color", None)
             
+            if args.shade_x:
+                ax_current.axvspan(*args.shade_x, color="gray", alpha=args.shade_alpha, linewidth=0, zorder=0)
+
             draw_vertical_lines(
                 ax_current,
                 _vertical_values,
@@ -2182,6 +2215,8 @@ def main():
                 fontsize=getattr(args, "vertical_label_fontsize", None) or linelabelfontsize,
                 label_y=getattr(args, "vertical_label_y", None),
                 linewidth=getattr(args, "vertical_linewidth", 1.0),
+                arrow=getattr(args, "vertical_arrow", None),
+                arrow_y=getattr(args, "vertical_arrow_y", None),
             )
 
             point_values = parse_point_pairs(getattr(args, "point", None))

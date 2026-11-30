@@ -464,6 +464,11 @@
       "neutron_final",
       "radiological_final"
     ],
+    "energy_stage_names": {
+      "_doc": "Stage legend of the energy-estimator flow (thesis fig. 7.13, solar list, --comparable_mapping energy_stage_names): SolarEnergy without and with the background vetoes (signal-background and neutron-capture veto together).",
+      "Solar Energy": "No Vetoes",
+      "Solar Energy + Vetoes": "Background Vetoes"
+    },
     "study_dict": {
       "default": "Reference",
       "oscpoint_solar": "Solar Best-Fit $\\Delta m^2_{21}$",
