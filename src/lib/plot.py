@@ -1163,7 +1163,10 @@ def _label_avoid_box(text_obj, ax, fontsize):
     return (bx0, bx1, by0, by1)
 
 
-def draw_vertical_lines(ax, values, labels=None, styles=None, colors=None, fontsize=None, label_y=None, linewidth=1):
+def draw_vertical_lines(ax, values, labels=None, styles=None, colors=None, fontsize=None, label_y=None, linewidth=1,
+                        arrow=None, arrow_y=None):
+    # arrow (fraction of the x range, sign = direction) draws an arrow from each line, e.g. to mark the start of a range;
+    # arrow_y (axes fraction) sets its height (default: just below label_y, or 0.9)
     # label_y (axes fraction) pins the labels at that height instead of the automatic gap search
     """Draw one or more vertical reference lines on *ax*.
 
@@ -1188,6 +1191,18 @@ def draw_vertical_lines(ax, values, labels=None, styles=None, colors=None, fonts
         if v < xlim[0] or v > xlim[1]:
             ax.set_xlim(min(xlim[0], v), max(xlim[1], v))
         ax.axvline(v, color=color, linestyle=style, linewidth=linewidth, zorder=5)
+        if arrow:
+            _xlim = ax.get_xlim()
+            _y = arrow_y if arrow_y is not None else ((label_y - 0.07) if label_y is not None else 0.9)
+            ax.annotate(
+                "",
+                xy=(v + arrow * (_xlim[1] - _xlim[0]), _y),
+                xytext=(v, _y),
+                xycoords=ax.get_xaxis_transform(),
+                textcoords=ax.get_xaxis_transform(),
+                arrowprops=dict(arrowstyle="-|>", color=color, linewidth=linewidth, mutation_scale=15, shrinkA=0, shrinkB=0),
+                zorder=6,
+            )
         if label:
             text_obj = place_vertical_label(ax, v, label, fontsize=fontsize, avoid=avoid_boxes, y_axes=label_y)
             if text_obj is not None:

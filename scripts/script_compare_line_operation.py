@@ -109,6 +109,7 @@ parser.add_argument(
         "asymmetry",
         "excess",
         "excess_probability",
+        "signal_over_sqrt_background",
         "subtract",
         "ratio",
         "add",
@@ -182,6 +183,54 @@ parser.add_argument(
         "pairwise --operation, instead of comparing each one individually "
         "against the reference (e.g. sum background components into one "
         "'excess over backgrounds' line)."
+    ),
+)
+
+parser.add_argument(
+    "--shade_x",
+    nargs=2,
+    type=float,
+    default=None,
+    metavar=("LOW", "HIGH"),
+    help="Gray shading of the x range LOW to HIGH in both panels, drawn behind the data (e.g. below a region of interest).",
+)
+
+parser.add_argument(
+    "--shade_alpha",
+    type=float,
+    default=0.2,
+    help="Opacity of the --shade_x shading (default 0.2).",
+)
+
+parser.add_argument(
+    "--vertical_arrow",
+    type=float,
+    default=None,
+    help="Draw an arrow from each --vertical line in the upper panel, of this length in fractions of the x range (negative: to the left).",
+)
+
+parser.add_argument(
+    "--vertical_label_y",
+    type=float,
+    default=None,
+    help="Height of the --vertical labels in axes fraction (default: automatic gap search).",
+)
+
+parser.add_argument(
+    "--vertical_linewidth",
+    type=float,
+    default=1.0,
+    help="Line width of the --vertical lines (default 1).",
+)
+
+parser.add_argument(
+    "--merge_names",
+    action="store_true",
+    default=False,
+    help=(
+        "Treat the files of all --names of a configuration as one sample, so that the iterable values of different "
+        "names (e.g. the signal and the background components of one configuration) share one figure and can enter "
+        "the same --reference_value/--reference_sum operation."
     ),
 )
 
@@ -767,6 +816,13 @@ def _compute_pairwise(reference, other, operation):
             result = np.divide(reference - other, denominator)
         result[~np.isfinite(result)] = np.nan
         return result
+    if operation == "signal_over_sqrt_background":
+        # Per-bin S/sqrt(B): reference = signal line, other = background line (e.g. the --reference_sum of the
+        # background components); the per-bin metric of the day-night analysis.
+        with np.errstate(divide="ignore", invalid="ignore"):
+            result = np.divide(reference, np.sqrt(other))
+        result[~np.isfinite(result)] = np.nan
+        return result
     if operation == "excess":
         # Floored at 0 whenever reference doesn't exceed other (no excess to
         # report), then grows in units of sqrt(other) once it does -- the
@@ -1019,6 +1075,7 @@ def _default_bottom_label(operation):
         "asymmetry": "Asymmetry",
         "excess": "Excess Significance",
         "excess_probability": "Excess Probability",
+        "signal_over_sqrt_background": "$S/\\sqrt{B}$",
         "relative_difference": "Relative Difference (%)",
         "absolute_relative_difference": "Absolute Relative Difference (%)",
     }
@@ -1058,6 +1115,7 @@ def main():
         "asymmetry",
         "excess",
         "excess_probability",
+        "signal_over_sqrt_background",
         "subtract",
         "ratio",
         "add",
@@ -1137,6 +1195,13 @@ def main():
     configs, names = prepare_import(args)
     configs = configs if configs is not None else [None]
     names = names if names is not None else [None]
+
+    if getattr(args, "merge_names", False) and "Name" in df.columns:
+        # one figure per configuration with the rows of every name
+        merged_name = "_".join(str(n) for n in dict.fromkeys(names) if n is not None) or None
+        df["Name"] = merged_name
+        configs = list(dict.fromkeys(configs))
+        names = [merged_name] * len(configs)
 
     overlay_names = getattr(args, "overlay_names", False)
     shared_fig = shared_ax_top = shared_ax_bottom = None
@@ -1896,6 +1961,10 @@ def main():
                 )
             bottom_has_content = True
 
+        if getattr(args, "shade_x", None):
+            for _ax in (ax_top, ax_bottom):
+                if _ax is not None:
+                    _ax.axvspan(*args.shade_x, color="gray", alpha=args.shade_alpha, linewidth=0, zorder=0)
         draw_vertical_lines(
             ax_top,
             getattr(args, "vertical", None),
@@ -1903,12 +1972,18 @@ def main():
             styles=getattr(args, "vertical_style", None),
             colors=getattr(args, "vertical_color", None),
             fontsize=linelabelfontsize,
+            label_y=getattr(args, "vertical_label_y", None),
+            linewidth=getattr(args, "vertical_linewidth", 1.0),
+            arrow=getattr(args, "vertical_arrow", None),
         )
         if ax_bottom is not None:
             draw_vertical_lines(
                 ax_bottom,
                 getattr(args, "vertical", None),
+                styles=getattr(args, "vertical_style", None),
+                colors=getattr(args, "vertical_color", None),
                 fontsize=linelabelfontsize,
+                linewidth=getattr(args, "vertical_linewidth", 1.0),
             )
         draw_horizontal_lines(
             ax_top,
