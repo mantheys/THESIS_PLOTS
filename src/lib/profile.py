@@ -44,6 +44,21 @@ def project_map(x, y, z, fixed_x=None, points=1401, x_points=6001):
     return y_fine, chi2 - chi2.min(), x_min
 
 
+def refine_map(x, y, z, factor):
+    """(x, y, z) on a grid `factor` times finer, for contours of valleys as narrow as the grid spacing."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    x = x[0] if x.ndim == 2 else x
+    y = y[:, 0] if y.ndim == 2 else y
+    evaluate = _spline(x, y, z)
+
+    def finer(axis):
+        steps = np.arange((axis.size - 1) * factor + 1) / factor
+        return np.interp(steps, np.arange(axis.size), axis)
+
+    x_fine, y_fine = finer(x), finer(y)
+    return x_fine, y_fine, evaluate(y_fine, x_fine)
+
+
 def significance_at(y_fine, delta_chi2, value):
     """sqrt(delta-chi-square) at `value`: the significance that excludes it (one parameter)."""
     return float(np.sqrt(max(np.interp(value, y_fine, delta_chi2), 0.0)))

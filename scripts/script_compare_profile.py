@@ -6,7 +6,9 @@ Script: one-dimensional projections of delta-chi-square maps in DUNE style.
 Reads the same rows as `script_compare_contour.py` (1D axes in the -x and -y columns,
 a delta-chi-square map in the -z column) and draws delta-chi-square against the
 y column, the parameter that is kept. The x column is profiled (minimum along x at
-every y); with `--fixed_x` a dashed curve shows the same map at that x value instead.
+every y); with `--fixed_x` a dashed curve shows the same map at that x value instead,
+and with `--fixed_only` that curve is the only one, drawn solid (the thesis figures:
+the effect of a free x is shown by the contours of `script_compare_contour.py`).
 
 With one parameter left, n sigma is delta-chi-square = n^2 (`--sigmas`, horizontal
 lines), and sqrt(delta-chi-square) at a value of y is the significance that excludes it.
@@ -62,6 +64,7 @@ parser.add_argument("--combined_only", action="store_true", help="Draw only the 
 parser.add_argument("--combined_label", type=str, default="Combined", help="Legend label of the sum")
 parser.add_argument("--fixed_x", type=float, default=None, help="Also draw the map at this x value, dashed")
 parser.add_argument("--fixed_curves", default="combined", choices=["combined", "all"], help="Curves that get the --fixed_x line")
+parser.add_argument("--fixed_only", action="store_true", help="Draw only the --fixed_x curves, solid, for every map")
 parser.add_argument("--profiled_label", type=str, default="Profiled", help="Legend label of the solid lines")
 parser.add_argument("--fixed_label", type=str, default="Fixed", help="Legend label of the dashed lines")
 parser.add_argument("--project", nargs="+", type=str, default=None, help="Configs added once more, scaled in exposure")
@@ -148,8 +151,8 @@ def main():
     y_top = 1.08 * max(args.sigmas) ** 2
 
     for label, color, x, y, z, is_main in build_curves(df):
-        projections = [("-", None)]
-        if args.fixed_x is not None and (is_main or args.fixed_curves == "all"):
+        projections = [("-", args.fixed_x)] if args.fixed_only else [("-", None)]
+        if not args.fixed_only and args.fixed_x is not None and (is_main or args.fixed_curves == "all"):
             projections.append(("--", args.fixed_x))
             any_fixed = True
         for linestyle, fixed_x in projections:
@@ -166,6 +169,8 @@ def main():
             print(f"{label} ({kind}): {edges} | {points}", flush=True)
         handles.append(Line2D([0], [0], color=color, linewidth=2.5, label=label))
 
+    if args.fixed_only:
+        handles.append(Line2D([0], [0], linestyle="none", label=args.fixed_label))
     if any_fixed:
         handles.append(Line2D([0], [0], color="gray", linewidth=2, linestyle="-", label=args.profiled_label))
         handles.append(Line2D([0], [0], color="gray", linewidth=2, linestyle="--", label=args.fixed_label))
@@ -192,4 +197,6 @@ def main():
 
 if __name__ == "__main__":
     args = parser.parse_args()
+    if args.fixed_only and args.fixed_x is None:
+        parser.error("--fixed_only needs --fixed_x")
     main()

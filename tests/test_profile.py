@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from lib.profile import interval, project_map, significance_at
+from lib.profile import interval, project_map, refine_map, significance_at
 
 X = np.linspace(-3, 3, 25)
 Y = np.linspace(-6, 6, 49)
@@ -40,3 +40,10 @@ def test_open_interval_is_nan():
 def test_transposed_map_is_rejected():
     with pytest.raises(ValueError):
         project_map(X, Y, correlated_map().T)
+
+
+def test_refined_map_keeps_the_grid_values():
+    z = correlated_map()
+    x, y, fine = refine_map(X, Y, z, 4)
+    assert fine.shape == (y.size, x.size) == (4 * (Y.size - 1) + 1, 4 * (X.size - 1) + 1)
+    assert fine[::4, ::4] == pytest.approx(z, abs=1e-8)
