@@ -74,6 +74,7 @@ from lib.format import make_subtitle_from_args, make_title_from_args
 from lib.imports import import_data, normalize_datafiles, prepare_import, cut_mismatch_flags
 from lib.plot import apply_scientific_threshold_formatter, apply_legend_style, create_common_subplots, apply_note_to_figure, add_centered_suptitle, draw_vertical_lines, draw_horizontal_lines, place_point_label
 
+from lib.profile import refine_map
 from lib.selection import filter_dataframe
 from common_args import add_common_args, map_iterable_label, map_iterable_color, resolve_axis_label
 
@@ -436,6 +437,17 @@ parser.add_argument(
 )
 
 
+
+parser.add_argument(
+    "--contour_refine",
+    type=int,
+    default=1,
+    help=(
+        "Cubic-spline interpolation of the combined map onto a grid this many times "
+        "finer before contouring, for valleys as narrow as the grid spacing. Unlike "
+        "--contour_smoothing_sigma it keeps the map values at the grid points"
+    ),
+)
 
 args = parser.parse_args()
 
@@ -1449,6 +1461,10 @@ def main():
             combined_contour_image = smooth_contour_image(
                 smooth_background_image(combined_z)
             )
+            if args.contour_refine > 1:
+                background_x, background_y, combined_contour_image = refine_map(
+                    background_x, background_y, combined_contour_image, args.contour_refine
+                )
             combined_levels = compute_contour_levels(
                 combined_contour_image, args.contour_sigmas
             )
