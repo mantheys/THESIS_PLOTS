@@ -703,11 +703,17 @@ def run_compact_mode(df, configs, names, default_operation_config):
 
         legend_title = args.labelz if args.labelz is not None else args.iterable
         if not args.no_legend:
-            apply_legend_style(
+            # Wider than one region: the opaque frame hides the region divider and the cut lines behind it.
+            legend = apply_legend_style(
                 ax_current,
                 title=legend_title,
                 capitalize_labels=getattr(args, "capitalize_legend", False),
+                frameon=True,
+                facecolor="white",
+                edgecolor="black",
+                framealpha=1.0,
             )
+            legend.set_zorder(10)
 
         draw_horizontal_lines(
             ax_current,
