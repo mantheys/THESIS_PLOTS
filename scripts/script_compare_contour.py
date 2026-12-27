@@ -637,7 +637,7 @@ def draw_fill_outline(ax, x, y, image, levels, base_color, linewidth, zorder, of
         image,
         levels=levels_sorted,
         colors=hues,
-        linestyles="-",
+        linestyles=resolve_contour_linestyles(len(levels_sorted), "-"),
         linewidths=linewidth,
         alpha=1.0,
         zorder=zorder,
@@ -654,15 +654,19 @@ def build_contour_line_legend_handles(levels, sigmas, level_mode, base_color, li
     labels = sigma_band_labels(levels_sorted, sigmas, level_mode)
     hues = resolve_band_hues(base_color, len(levels_sorted), offset)
 
+    linestyles = resolve_contour_linestyles(len(levels_sorted), "-")
+    if isinstance(linestyles, str):
+        linestyles = [linestyles] * len(levels_sorted)
+
     handles = []
-    for label, hue in zip(labels, hues):
+    for label, hue, linestyle in zip(labels, hues, linestyles):
         full_label = f"{prefix} {label}" if prefix else label
         handles.append(
             Line2D(
                 [0],
                 [0],
                 color=hue,
-                linestyle="-",
+                linestyle=linestyle,
                 linewidth=linewidth,
                 alpha=1.0,
                 label=full_label,
