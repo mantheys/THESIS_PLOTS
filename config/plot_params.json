@@ -223,15 +223,15 @@
       "marley": "CC Neutrino",
       "gamma": "External Gammas",
       "neutron": "External Neutrons",
-      "radiological": "Internal Backgrounds"
+      "radiological": "Low Energy Backgrounds"
     },
     "component_names": {
       "gamma": "External Gammas",
       "neutron": "External Neutrons",
-      "radiological": "Internal Backgrounds",
+      "radiological": "Low Energy Backgrounds",
       "Gamma": "External Gammas",
       "Neutron": "External Neutrons",
-      "Radiological": "Internal Backgrounds",
+      "Radiological": "Low Energy Backgrounds",
       "hep": "$hep$",
       "8B": "$⁸B$"
     },
@@ -384,8 +384,8 @@
       "gamma_final": "External Gammas",
       "neutron": "External Neutrons",
       "neutron_final": "External Neutrons",
-      "radiological": "Internal Backgrounds",
-      "radiological_final": "Internal Backgrounds"
+      "radiological": "Low Energy Backgrounds",
+      "radiological_final": "Low Energy Backgrounds"
     },
     "smearing_sample_color": {
       "Solar": "C0",
