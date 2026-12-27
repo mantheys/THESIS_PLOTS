@@ -283,7 +283,7 @@
     },
     "daynight_component_color": {
       "radiological": "C3",
-      "External Neutrons + Gammas": "C6",
+      "Cavern Backgrounds": "C6",
       "Gamma": "C2",
       "Neutron": "C4",
       "Radiological": "C3",
@@ -296,7 +296,7 @@
     },
     "hep_component_color": {
       "radiological": "C3",
-      "External Neutrons + Gammas": "C6",
+      "Cavern Backgrounds": "C6",
       "gamma": "C2",
       "neutron": "C4",
       "8B": "C1",
