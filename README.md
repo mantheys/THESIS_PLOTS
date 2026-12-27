@@ -83,7 +83,8 @@ signal/background curves and solar interaction spectra), `scripts/smearing_chain
 | `script_compare_line_operation.py` | curves with a ratio or difference panel |
 | `script_compare_hist1d.py`, `script_compare_hist2d.py` | 1D and 2D histograms |
 | `script_compare_reduction.py` | box plots and summary scatters |
-| `script_compare_contour.py` | oscillation-parameter contours |
+| `script_compare_contour.py` | oscillation-parameter contours at $\Delta\chi^2 = n^2$; `--contour_refine` interpolates the map |
+| `script_compare_profile.py` | $\Delta\chi^2$ against $\Delta m^2_{21}$, $\sin^2\theta_{12}$ fixed (`--fixed_only`, thesis) or profiled; prints the $n\sigma$ intervals and the solar–reactor separations quoted in the thesis |
 | `script_compare_pareto.py` | purity against completeness |
 | `script_line_fit.py` | fits with residual panels |
 | `script_event_display.py` | event displays |
