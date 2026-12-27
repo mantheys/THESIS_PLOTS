@@ -407,6 +407,13 @@ parser.add_argument(
 )
 
 parser.add_argument(
+    "--fill_fade",
+    action="store_true",
+    default=False,
+    help="Fade the filled bands with increasing sigma: from --fill_alpha at the best fit to unfilled at the highest contour level, with paler hues outwards (as in the paper contours)",
+)
+
+parser.add_argument(
     "--fill_outline_linewidth",
     type=float,
     default=None,
@@ -593,9 +600,24 @@ def compute_inner_band_alphas(base_color, level_count, alpha_max, inner_alpha=No
     return list(ramp) + [last_alpha]
 
 
+def build_faded_fill_colors(base_color, level_count, alpha_max, inner_alpha=None, offset=0):
+    """Band colors from the best fit outwards: opacity falls linearly from
+    alpha_max to 0 while each hue is mixed with white (the fill_mix of plotipus)."""
+    mix = [1.0, 0.55, 0.25]
+    mix += [mix[-1] * 0.5**i for i in range(1, level_count + 1)]
+    hues = resolve_band_hues(base_color, level_count + 1, offset)
+    alphas = [*np.linspace(alpha_max, 0.0, level_count), inner_alpha or 0.0]
+    return [
+        to_rgba([m * c + 1 - m for c in to_rgba(hue)[:3]], alpha=float(alpha))
+        for hue, m, alpha in zip(hues, mix, alphas)
+    ]
+
+
 def build_fill_colors(base_color, level_count, alpha_max, outer_alpha, inner_alpha=None, offset=0):
     if level_count <= 0:
         return []
+    if args.fill_fade:
+        return build_faded_fill_colors(base_color, level_count, alpha_max, inner_alpha, offset)
     outer_hue, inner_hues = resolve_band_hue_groups(base_color, level_count, offset)
     inner_alphas = compute_inner_band_alphas(base_color, level_count, alpha_max, inner_alpha)
     colors = [to_rgba(outer_hue, alpha=resolve_outer_alpha(outer_alpha, alpha_max))]
@@ -637,7 +659,7 @@ def draw_fill_outline(ax, x, y, image, levels, base_color, linewidth, zorder, of
         image,
         levels=levels_sorted,
         colors=hues,
-        linestyles="-",
+        linestyles=resolve_contour_linestyles(len(levels_sorted), "-"),
         linewidths=linewidth,
         alpha=1.0,
         zorder=zorder,
@@ -654,15 +676,19 @@ def build_contour_line_legend_handles(levels, sigmas, level_mode, base_color, li
     labels = sigma_band_labels(levels_sorted, sigmas, level_mode)
     hues = resolve_band_hues(base_color, len(levels_sorted), offset)
 
+    linestyles = resolve_contour_linestyles(len(levels_sorted), "-")
+    if isinstance(linestyles, str):
+        linestyles = [linestyles] * len(levels_sorted)
+
     handles = []
-    for label, hue in zip(labels, hues):
+    for label, hue, linestyle in zip(labels, hues, linestyles):
         full_label = f"{prefix} {label}" if prefix else label
         handles.append(
             Line2D(
                 [0],
                 [0],
                 color=hue,
-                linestyle="-",
+                linestyle=linestyle,
                 linewidth=linewidth,
                 alpha=1.0,
                 label=full_label,
