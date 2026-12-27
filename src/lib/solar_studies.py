@@ -108,7 +108,7 @@ KINDS = {
 STUDY_FAMILIES = ("Counts", "Exposure", "Contours", "10Y_Contours", "Cutflow", "Weighted")
 
 CUTFLOW_DEFAULT_ENERGY = "SolarEnergy"
-CUTFLOW_SUFFIX_LABELS = ("fiduc_truth", "mcfilter", "mcfilter_noflag", "energystages")  # studies with their own cutflow file, tagged by a filename suffix
+CUTFLOW_SUFFIX_LABELS = ("fiduc_truth", "mcfilter", "mcfilter_noflag", "energystages", "ncapdisp0to14", "ncapdisp7to14")  # studies with their own cutflow file, tagged by a filename suffix
 
 # ---------------------------------------------------------------------------
 # Flat families: SOLAR trees without folder/label/analysis levels
@@ -523,6 +523,10 @@ STUDIES: tuple = (
     # Energy-estimator flow of thesis ch. 7 (SOLAR-sb cutflow_plot.py --energy_stages --output_label energystages, 2026-10-22):
     # TPC-PDS-matched clusters in ElectronEnergy, SolarEnergy with the offset, and SolarEnergy after the vetoes
     Study("energystages", "cutflow_variant", (REFERENCE_FOLDER,), ("DayNight",), cutflow_energy=CUTFLOW_DEFAULT_ENERGY, cutflow_only=True),
+    # Neutron-capture veto region display alternatives (SOLAR-sb cutflow_plot.py --ncap_display_low, 2026-11-26): veto applied
+    # over [0,14) MeV (SOLAR_NCAP_DISPLAY_MIN=0) or only over [7,14) MeV (SOLAR_NCAP_DISPLAY_MAX=7); analysis unchanged
+    Study("ncapdisp0to14", "cutflow_variant", (REFERENCE_FOLDER,), ("DayNight", "Sensitivity"), cutflow_energy=CUTFLOW_DEFAULT_ENERGY, cutflow_only=True),
+    Study("ncapdisp7to14", "cutflow_variant", (REFERENCE_FOLDER,), ("DayNight", "Sensitivity"), cutflow_energy=CUTFLOW_DEFAULT_ENERGY, cutflow_only=True),
 )
 
 STUDY_BY_LABEL = {s.label: s for s in STUDIES}
