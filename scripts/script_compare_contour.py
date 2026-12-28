@@ -74,6 +74,7 @@ from lib.format import make_subtitle_from_args, make_title_from_args
 from lib.imports import import_data, normalize_datafiles, prepare_import, cut_mismatch_flags
 from lib.plot import apply_scientific_threshold_formatter, apply_legend_style, create_common_subplots, apply_note_to_figure, add_centered_suptitle, draw_vertical_lines, draw_horizontal_lines, place_point_label
 
+from lib.profile import refine_map
 from lib.selection import filter_dataframe
 from common_args import add_common_args, map_iterable_label, map_iterable_color, resolve_axis_label
 
@@ -406,6 +407,13 @@ parser.add_argument(
 )
 
 parser.add_argument(
+    "--fill_fade",
+    action="store_true",
+    default=False,
+    help="Fade the filled bands with increasing sigma: from --fill_alpha at the best fit to unfilled at the highest contour level, with paler hues outwards (as in the paper contours)",
+)
+
+parser.add_argument(
     "--fill_outline_linewidth",
     type=float,
     default=None,
@@ -436,6 +444,17 @@ parser.add_argument(
 )
 
 
+
+parser.add_argument(
+    "--contour_refine",
+    type=int,
+    default=1,
+    help=(
+        "Cubic-spline interpolation of the combined map onto a grid this many times "
+        "finer before contouring, for valleys as narrow as the grid spacing. Unlike "
+        "--contour_smoothing_sigma it keeps the map values at the grid points"
+    ),
+)
 
 args = parser.parse_args()
 
@@ -581,9 +600,24 @@ def compute_inner_band_alphas(base_color, level_count, alpha_max, inner_alpha=No
     return list(ramp) + [last_alpha]
 
 
+def build_faded_fill_colors(base_color, level_count, alpha_max, inner_alpha=None, offset=0):
+    """Band colors from the best fit outwards: opacity falls linearly from
+    alpha_max to 0 while each hue is mixed with white (the fill_mix of plotipus)."""
+    mix = [1.0, 0.55, 0.25]
+    mix += [mix[-1] * 0.5**i for i in range(1, level_count + 1)]
+    hues = resolve_band_hues(base_color, level_count + 1, offset)
+    alphas = [*np.linspace(alpha_max, 0.0, level_count), inner_alpha or 0.0]
+    return [
+        to_rgba([m * c + 1 - m for c in to_rgba(hue)[:3]], alpha=float(alpha))
+        for hue, m, alpha in zip(hues, mix, alphas)
+    ]
+
+
 def build_fill_colors(base_color, level_count, alpha_max, outer_alpha, inner_alpha=None, offset=0):
     if level_count <= 0:
         return []
+    if args.fill_fade:
+        return build_faded_fill_colors(base_color, level_count, alpha_max, inner_alpha, offset)
     outer_hue, inner_hues = resolve_band_hue_groups(base_color, level_count, offset)
     inner_alphas = compute_inner_band_alphas(base_color, level_count, alpha_max, inner_alpha)
     colors = [to_rgba(outer_hue, alpha=resolve_outer_alpha(outer_alpha, alpha_max))]
@@ -625,7 +659,7 @@ def draw_fill_outline(ax, x, y, image, levels, base_color, linewidth, zorder, of
         image,
         levels=levels_sorted,
         colors=hues,
-        linestyles="-",
+        linestyles=resolve_contour_linestyles(len(levels_sorted), "-"),
         linewidths=linewidth,
         alpha=1.0,
         zorder=zorder,
@@ -642,15 +676,19 @@ def build_contour_line_legend_handles(levels, sigmas, level_mode, base_color, li
     labels = sigma_band_labels(levels_sorted, sigmas, level_mode)
     hues = resolve_band_hues(base_color, len(levels_sorted), offset)
 
+    linestyles = resolve_contour_linestyles(len(levels_sorted), "-")
+    if isinstance(linestyles, str):
+        linestyles = [linestyles] * len(levels_sorted)
+
     handles = []
-    for label, hue in zip(labels, hues):
+    for label, hue, linestyle in zip(labels, hues, linestyles):
         full_label = f"{prefix} {label}" if prefix else label
         handles.append(
             Line2D(
                 [0],
                 [0],
                 color=hue,
-                linestyle="-",
+                linestyle=linestyle,
                 linewidth=linewidth,
                 alpha=1.0,
                 label=full_label,
@@ -1449,6 +1487,10 @@ def main():
             combined_contour_image = smooth_contour_image(
                 smooth_background_image(combined_z)
             )
+            if args.contour_refine > 1:
+                background_x, background_y, combined_contour_image = refine_map(
+                    background_x, background_y, combined_contour_image, args.contour_refine
+                )
             combined_levels = compute_contour_levels(
                 combined_contour_image, args.contour_sigmas
             )
