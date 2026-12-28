@@ -208,8 +208,8 @@
       "Rn22X": "Rn22X",
       "CPA": "CPA",
       "APA": "APA",
-      "Gamma": "Ext. Gamma",
-      "Neutron": "Ext. Neutron",
+      "Gamma": "External Gammas",
+      "Neutron": "External Neutrons",
       "8B": "$⁸B$",
       "HEP": "$hep$"
     },
@@ -221,14 +221,17 @@
     },
     "component": {
       "marley": "CC Neutrino",
-      "gamma": "Gamma",
-      "neutron": "Neutron",
-      "radiological": "Radiological"
+      "gamma": "External Gammas",
+      "neutron": "External Neutrons",
+      "radiological": "Low Energy Backgrounds"
     },
     "component_names": {
-      "gamma": "Gamma",
-      "neutron": "Neutron",
-      "radiological": "Radiological",
+      "gamma": "External Gammas",
+      "neutron": "External Neutrons",
+      "radiological": "Low Energy Backgrounds",
+      "Gamma": "External Gammas",
+      "Neutron": "External Neutrons",
+      "Radiological": "Low Energy Backgrounds",
       "hep": "$hep$",
       "8B": "$⁸B$"
     },
@@ -280,7 +283,7 @@
     },
     "daynight_component_color": {
       "radiological": "C3",
-      "Ext. Background": "C6",
+      "Cavern Backgrounds": "C6",
       "Gamma": "C2",
       "Neutron": "C4",
       "Radiological": "C3",
@@ -293,7 +296,7 @@
     },
     "hep_component_color": {
       "radiological": "C3",
-      "Ext. Background": "C6",
+      "Cavern Backgrounds": "C6",
       "gamma": "C2",
       "neutron": "C4",
       "8B": "C1",
@@ -377,12 +380,12 @@
       "Solar": "CC Neutrino",
       "marley": "CC Neutrino",
       "marley_final": "CC Neutrino",
-      "gamma": "Gamma",
-      "gamma_final": "Gamma",
-      "neutron": "Neutron",
-      "neutron_final": "Neutron",
-      "radiological": "Radiological",
-      "radiological_final": "Radiological"
+      "gamma": "External Gammas",
+      "gamma_final": "External Gammas",
+      "neutron": "External Neutrons",
+      "neutron_final": "External Neutrons",
+      "radiological": "Low Energy Backgrounds",
+      "radiological_final": "Low Energy Backgrounds"
     },
     "smearing_sample_color": {
       "Solar": "C0",
